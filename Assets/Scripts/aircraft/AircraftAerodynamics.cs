@@ -10,6 +10,7 @@ public class AircraftAerodynamics : MonoBehaviour
   [Header("Aerodynamics")]
   [SerializeField] private float DragCoeff = 0.01f;
   [SerializeField] private float airDensity = 1.225f;
+  private Vector3 AirVelocity;
   [SerializeField] private float SideArea = 100;
   [SerializeField] private float FrontalArea = 10;
   [SerializeField] private float UpDownArea = 150;
@@ -17,6 +18,8 @@ public class AircraftAerodynamics : MonoBehaviour
   [SerializeField] private AnimationCurve liftCurve;
   [SerializeField] private AnimationCurve liftCurveYaw;
   [SerializeField] private AnimationCurve pitchTrajectory;
+
+  [SerializeField] private Wind wind;
 
   private Rigidbody rb;
 
@@ -49,7 +52,7 @@ public class AircraftAerodynamics : MonoBehaviour
   }
   public void CalculateDrag()
   {
-    Vector3 localVelocity = transform.InverseTransformDirection(rb.linearVelocity);
+    Vector3 localVelocity = transform.InverseTransformDirection(AirVelocity);
 
     float rho = airDensity;
 
@@ -76,15 +79,17 @@ public class AircraftAerodynamics : MonoBehaviour
                                 Transform centerOfLift)
   {
     float velocity = rb.linearVelocity.magnitude;
-    float sqrVelocity = velocity * velocity;
+    Vector3 relativeVel = rb.linearVelocity - wind.WindVector;
+    AirVelocity = relativeVel;
+    float sqrVelocity = (relativeVel.magnitude * relativeVel.magnitude);
 
-    Vector3 localVelocity = transform.InverseTransformDirection(rb.linearVelocity);
+    Vector3 localVelocity = transform.InverseTransformDirection(relativeVel);
     localVelocity.x = 0;
 
     Vector3 projectedVelocity = transform.TransformDirection(localVelocity);
 
     AoA = Vector3.SignedAngle(transform.forward, projectedVelocity, transform.right);
-    AoS = Vector3.SignedAngle(transform.right, rb.linearVelocity.normalized, transform.up) + 90f;
+    AoS = Vector3.SignedAngle(transform.right, relativeVel.normalized, transform.up) + 90f;
 
     float liftForce = liftCurve.Evaluate(AoA) * sqrVelocity * WingArea * 0.5f * airDensity;
 

@@ -9,7 +9,7 @@ public class AircraftData : MonoBehaviour
     public float AoA {get; private set;}
 
     Rigidbody rb;
-
+    public Wind wind;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -17,7 +17,7 @@ public class AircraftData : MonoBehaviour
     void FixedUpdate()
     {
         Altitude = transform.position.y;
-        LocalVelocity = transform.InverseTransformDirection(rb.linearVelocity);
+        LocalVelocity = rb.linearVelocity - wind.WindVector;
         Velocity = rb.linearVelocity;
        
     }

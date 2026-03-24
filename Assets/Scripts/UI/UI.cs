@@ -33,7 +33,7 @@ public class UI : MonoBehaviour
         if (playerIsOnAircraft)
             aircraftData = player.currentVehicle?.GetAircraftData();
         else return;
-        velocityText.text = (aircraftData.Velocity.magnitude * 1.944f).ToString("F2");
+        velocityText.text = (aircraftData.LocalVelocity.magnitude * 1.944f).ToString("F2");
         AltitudeText.text = aircraftData.Altitude.ToString("F2") + "m";
         float feetsAltitude = aircraftData.Altitude * 3.28f;
         AltitudeTextFT.text = feetsAltitude.ToString("F2") + " ft";
