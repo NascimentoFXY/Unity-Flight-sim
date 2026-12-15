@@ -7,22 +7,13 @@ public class AircraftFlightPath : MonoBehaviour
 
     public void ShowFlightPath(Rigidbody rb)
     {
+        if (!FPM) FPM = SceneLinks.FlightPathMarker;
+        if (!FPM || !Camera.main) return;
         Vector3 flightPath = rb.linearVelocity.normalized;
-        Debug.DrawRay(transform.position, flightPath * 5, Color.green);
-        float maxDistance = 100f;
-        RaycastHit hit;
 
-        Vector3 TargetPos;
-        if (Physics.Raycast(transform.position, flightPath, out hit, maxDistance, groundLayer))
-        {
-            TargetPos = hit.point;
 
-        }
-        else
-        {
-            TargetPos = transform.position + flightPath * maxDistance;
-        }
-        Vector3 screenPos = Camera.main.WorldToScreenPoint(TargetPos);
+
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(Camera.main.transform.position + flightPath);
 
         if (rb.linearVelocity.magnitude < 30f) FPM.gameObject.SetActive(false);
         else FPM.gameObject.SetActive(true);

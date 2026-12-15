@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c29edfbe32b7a44c998887d43473b73, type: 3}
+  m_Name: Cumulus Torre
+  m_EditorClassIdentifier: Assembly-CSharp::CumulusType
+  weight: 0.43
+  minCoverage: 0.6
+  baseAltitude: {x: 2950, y: 3200}
+  radius: {x: 700, y: 2000}
+  heightRatio: {x: 0.7, y: 1.1}
+  darkness: 0
+  maxPuffs: 14
+  puffFlatness: 1

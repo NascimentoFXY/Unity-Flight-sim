@@ -5,35 +5,43 @@ using UnityEngine;
 
 public class UI : MonoBehaviour
 {
+    [Header("AircraftUI")]
+    [SerializeField] GameObject aircraftUI;
     [SerializeField] private IVehicle Vehicle;
     [SerializeField] private AircraftData aircraftData;
     [SerializeField] private TextMeshProUGUI velocityText;
     [SerializeField] private TextMeshProUGUI AltitudeTextFT;
     [SerializeField] private TextMeshProUGUI AltitudeText;
     [SerializeField] private TextMeshProUGUI AoAtext;
-    [SerializeField] Transform ElementsParent;
-    [SerializeField] Transform[] childrens;
+
+    [SerializeField] GameObject playerUI;
+
 
 
     public PlayerController player;
     void Start()
     {
-        childrens = ElementsParent.GetComponentsInChildren<Transform>();
+
     }
     // Update is called once per frame
     void Update()
     {
-        bool playerIsOnAircraft = player.currentVehicle != null;
+        if (PlayerController.Local) player = PlayerController.Local;
+        AircraftController piloted = player.Piloted; // passageiro não vê os comandos
 
-        foreach (Transform children in childrens)
-        {
-            children.gameObject.SetActive(playerIsOnAircraft);
-        }
 
-        if (playerIsOnAircraft)
-            aircraftData = player.currentVehicle?.GetAircraftData();
-        else return;
-        velocityText.text = (aircraftData.LocalVelocity.magnitude * 1.944f).ToString("F2");
+        aircraftUI.gameObject.SetActive(piloted);
+        playerUI.gameObject.SetActive(!player.isOnVehicle);
+
+
+
+        if (!piloted) return;
+        aircraftData = piloted.GetAircraftData();
+        
+        float machSpeed = aircraftData.Velocity.magnitude / 340.29f;
+        float knotsSpeed = aircraftData.Velocity.magnitude * 1.944f;
+        velocityText.text = knotsSpeed > 400 ?  $"Mach: {machSpeed.ToString("F2")}" : $"SPD: {knotsSpeed.ToString("F2")}";
+        // velocityText.text = (aircraftData.LocalVelocity.magnitude * 1.944f).ToString("F2");
         AltitudeText.text = aircraftData.Altitude.ToString("F2") + "m";
         float feetsAltitude = aircraftData.Altitude * 3.28f;
         AltitudeTextFT.text = feetsAltitude.ToString("F2") + " ft";

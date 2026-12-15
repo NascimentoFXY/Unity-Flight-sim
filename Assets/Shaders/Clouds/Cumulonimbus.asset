@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 542cc73fedde8ae499b50b92b479b3f9, type: 3}
+  m_Name: Cumulonimbus
+  m_EditorClassIdentifier: Assembly-CSharp::CumulonimbusType
+  weight: 0.01
+  minCoverage: 0.35
+  baseAltitude: {x: 1000, y: 1200}
+  radius: {x: 2600, y: 3600}
+  heightRatio: {x: 1.3, y: 1.7}
+  darkness: 0.716
+  towerPuffs: 19
+  towerWidth: 0.639
+  anvilPuffs: 10
+  anvilFlatness: 0.42
+  anvilDrift: 0.25
+  basePuffs: 9

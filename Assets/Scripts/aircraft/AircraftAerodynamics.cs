@@ -1,64 +1,90 @@
+using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class AircraftAerodynamics : MonoBehaviour
 {
+
+  public float AoA { get; private set; }
+  AircraftController AircraftController;
+
+  private Vector3 AirVelocity;
+  [SerializeField] private AirfoilController airfoilController;
   AircraftData AircraftData;
-  [Header("Airfoil")]
-  [SerializeField] private float WingArea = 5f;
-  [SerializeField] private float RudderArea = 5f;
+  AircraftInput aircraftInput;
 
   [Header("Aerodynamics")]
   [SerializeField] private float DragCoeff = 0.01f;
   [SerializeField] private float airDensity = 1.225f;
-  private Vector3 AirVelocity;
   [SerializeField] private float SideArea = 100;
   [SerializeField] private float FrontalArea = 10;
   [SerializeField] private float UpDownArea = 150;
-
-  [SerializeField] private AnimationCurve liftCurve;
-  [SerializeField] private AnimationCurve liftCurveYaw;
-  [SerializeField] private AnimationCurve pitchTrajectory;
+  [Header("Inputs")]
+  float altitude;
+  float pitchInput;
+  float yawInput;
+  float rollInput;
+  float flaps;
 
   [SerializeField] private Wind wind;
 
   private Rigidbody rb;
 
-  public float AoA { get; private set; }
   public float AoS { get; private set; }
   void Awake()
   {
 
     rb = GetComponent<Rigidbody>();
+    if (!wind) wind = SceneLinks.Wind;
     AircraftData = GetComponent<AircraftData>();
+    AircraftController = GetComponent<AircraftController>();
+    aircraftInput = GetComponent<AircraftInput>();
   }
 
   public void CalculateAerodynamics(float altitude, float pitchInput,
-        float yawInput,
-        float rollInput,
-        float engineThrust,
-        Transform centerOfMass,
-        Transform centerOfLift)
+      float yawInput,
+      float rollInput)
   {
+    this.altitude = altitude;
+    this.pitchInput = pitchInput;
+    this.yawInput = yawInput;
+    this.rollInput = rollInput;
+
     CalculateAtmosphere(altitude);
     CalculateDrag();
-    ApplyAerodynamics(pitchInput, yawInput, rollInput, engineThrust, centerOfMass, centerOfLift);
+    ApplyAerodynamics();
     AircraftData.SetAngleOfAttack(AoA);
+
   }
   public void CalculateAtmosphere(float altitude)
   {
 
-    airDensity = 1.225f * Mathf.Exp(-altitude / 8500f);
-
+    float temperature = 288.15f - 0.0065f * altitude;
+    float pressure = 101325f * Mathf.Pow(temperature / 288.15f, 5.2561f);
+    airDensity = pressure / (287.05f * temperature);
+    AircraftData.AirDensity = airDensity;
   }
   public void CalculateDrag()
   {
+
+    float machVelocity = AirVelocity.magnitude / 340.29f;
+    float waveDragStart = 0.7f;
+    float waveDragEnd = 0.95f;
+    float waveDragFactor = Mathf.InverseLerp(waveDragStart, waveDragEnd, machVelocity);
+    float waveDrag = waveDragFactor * 1f;
+
+    float totalCd = DragCoeff + waveDrag;
+
+    waveDragFactor *= waveDragFactor;
+    // Debug.Log("wAVE DRAG: " + waveDragFactor);
+
     Vector3 localVelocity = transform.InverseTransformDirection(AirVelocity);
 
     float rho = airDensity;
 
     float dragX = 0.5f * rho * localVelocity.x * localVelocity.x * DragCoeff * SideArea;
-    float dragY = 0.5f * rho * localVelocity.y * localVelocity.y * DragCoeff * UpDownArea;
-    float dragZ = 0.5f * rho * localVelocity.z * localVelocity.z * DragCoeff * FrontalArea;
+    float dragY = 0.5f * rho * localVelocity.y * localVelocity.y * DragCoeff * UpDownArea + waveDragFactor;
+    float dragZ = 0.5f * rho * localVelocity.z * localVelocity.z * totalCd * FrontalArea + waveDragFactor;
 
     Vector3 localDrag = new Vector3(
         -Mathf.Sign(localVelocity.x) * dragX,
@@ -70,44 +96,46 @@ public class AircraftAerodynamics : MonoBehaviour
 
     rb.AddForce(worldDrag);
   }
-
-  public void ApplyAerodynamics(float pitchInput,
-                                float yawInput,
-                                float rollInput,
-                                float engineThrust,
-                                Transform centerOfMass,
-                                Transform centerOfLift)
+  public void ApplyAerodynamics()
   {
-    float velocity = rb.linearVelocity.magnitude;
+
+    airfoilController.UpdateAirfoils(rb, wind, rollInput, yawInput, pitchInput, airDensity);
+    Vector3 localVelocity = transform.InverseTransformDirection(AirVelocity);
+    AoA = Vector3.SignedAngle(transform.forward, rb.linearVelocity, transform.right);
+    AoS = Vector3.SignedAngle(transform.right, rb.linearVelocity, transform.up) +90f;
+    
+
+    // rb.AddTorque(transform.up * AoS * (rb.linearVelocity.magnitude* rb.linearVelocity.magnitude) * 50f);
     Vector3 relativeVel = rb.linearVelocity - wind.WindVector;
     AirVelocity = relativeVel;
-    float sqrVelocity = (relativeVel.magnitude * relativeVel.magnitude);
 
-    Vector3 localVelocity = transform.InverseTransformDirection(relativeVel);
-    localVelocity.x = 0;
+    float speed = AirVelocity.magnitude;
 
-    Vector3 projectedVelocity = transform.TransformDirection(localVelocity);
+    float bank = Vector3.SignedAngle(
+        Vector3.up,
+        transform.up,
+        transform.forward
+    );
 
-    AoA = Vector3.SignedAngle(transform.forward, projectedVelocity, transform.right);
-    AoS = Vector3.SignedAngle(transform.right, relativeVel.normalized, transform.up) + 90f;
+    float theoreticalRadius =
+        speed * speed /
+        (Physics.gravity.magnitude *
+         Mathf.Abs(Mathf.Tan(bank * Mathf.Deg2Rad)));
 
-    float liftForce = liftCurve.Evaluate(AoA) * sqrVelocity * WingArea * 0.5f * airDensity;
-
-    float maxAngSpeed = 90f * Mathf.Deg2Rad;
-    Vector3 targetAngularSpeed = new Vector3(pitchInput, yawInput, rollInput) * maxAngSpeed;
-
-    Vector3 localAngularVelocity = transform.InverseTransformDirection(rb.angularVelocity);
-    Vector3 speedDiff = targetAngularSpeed - localAngularVelocity;
-
-    Vector3 torque = speedDiff * sqrVelocity * airDensity;
-
-    rb.AddRelativeTorque(torque);
-
-    rb.AddTorque(transform.up * liftCurveYaw.Evaluate(AoS) * sqrVelocity * airDensity * RudderArea * 0.5f);
-    rb.AddTorque(transform.right * pitchTrajectory.Evaluate(AoA) * sqrVelocity * airDensity * WingArea * 0.5f);
-
-    rb.AddForceAtPosition(transform.forward * engineThrust * airDensity, centerOfMass.position);
-    rb.AddForceAtPosition(transform.up * liftForce, centerOfLift.position);
+    // Debug.Log(
+    //     $"Speed: {speed:F1} m/s | " +
+    //     $"Bank: {bank:F1}° | " +
+    //     $"Radius: {theoreticalRadius:F0} m"
+    // );
+    
+    Debug.DrawRay(transform.position, AirVelocity.normalized * 10f, Color.yellow);
   }
+
 }
+
+
+
+
+
+
 

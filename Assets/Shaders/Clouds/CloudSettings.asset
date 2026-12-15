@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b434ceda734b414aac17aa63cd38885, type: 3}
+  m_Name: CloudSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CloudSettings
+  coverage: 0.6
+  types:
+  - {fileID: 11400000, guid: 10e06302eaffc464ca4cb47200badb96, type: 2}
+  - {fileID: 11400000, guid: dce6847120b93d7419d88557b3641c63, type: 2}
+  - {fileID: 11400000, guid: 5c2bf9b86799e73489297e3cd581bc86, type: 2}
+  - {fileID: 11400000, guid: e5ccdff740f42354f9ac1e833c78324f, type: 2}
+  - {fileID: 11400000, guid: a941394f567895b4c9682a2873b7e975, type: 2}
+  whiteness: 0.72
+  seed: 1228
+  cloudCount: 256
+  areaSize: 1000000
+  clustering: 0.778
+  clusterSize: 9000
+  overcastGrowth: 2.5
+  backgroundCount: 192
+  backgroundStorms: 0.03
+  backgroundSize: 1
+  backgroundReach: 130000
+  puffSoftDistance: 45000
+  puffSoftness: 2.5
+  deckMaterial: {fileID: 2100000, guid: d009c424a0780c14b862c2305e5e4fb8, type: 2}
+  overcastStart: 0.3
+  clearings: 1.5
+  clearingSize: 25612
+  deckAltitude: 886.1
+  deckThickness: 2002.3
+  resolution:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 50
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 30.296116
+      value: 48.858234
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 100
+      value: 32.335876
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  volumeSteps: 6
+  farDistance: 6000
+  overcastSun: 0.01
+  overcastScatter: 0
+  hazeMaterial: {fileID: 2100000, guid: b688da31944e62d4bb72b1e335651fd1, type: 2}
+  hazeDistance: 120000
+  hazeHeight: 1.6
+  hazeTint: {r: 1, g: 1, b: 1, a: 1}
+  seaLevel: 0
+  wind: {x: 6, y: 2}
+  detailDistance: 45
+  resortDistance: 45

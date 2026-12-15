@@ -1,2 +1,22 @@
-Library
-Assets/_Recovery
+# Pastas que a Unity refaz sozinha
+/Library/
+/Temp/
+/Logs/
+/obj/
+/UserSettings/
+/MemoryCaptures/
+/.utmp/
+# Builds (APKs e executáveis)
+/Builds/
+*.apk
+*.aab
+# Arquivos do Visual Studio / VS Code gerados pela Unity
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+.vs/
+# Cópias de recuperação da Unity
+/Assets/_Recovery/
+/Assets/_Recovery.meta

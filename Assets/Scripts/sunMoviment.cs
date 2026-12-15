@@ -1,7 +1,7 @@
 using Unity.VisualScripting;
 using UnityEngine;
 [ExecuteAlways]
-public class SkyGeneral : MonoBehaviour
+public class sunMovement : MonoBehaviour
 {
     public bool enableInEditor = false;
     public Light sun;
@@ -33,6 +33,7 @@ public class SkyGeneral : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        DynamicGI.UpdateEnvironment();
         height = Vector3.Dot(transform.forward, Vector3.down);
         float height01 = Mathf.InverseLerp(-1f, 1f, height);
         horizonMask = Mathf.Abs(height);
@@ -63,10 +64,13 @@ public class SkyGeneral : MonoBehaviour
         Color Cycle = Color.Lerp(NightCycle, DayCyle, height01);
 
         float dayIntensity = Mathf.Lerp(sunsetLightIntensity, dayLightIntensity, Mathf.InverseLerp(0.2f, 0.35f, height));
+        Debug.Log("Day: "+dayIntensity);
         float NightIntensity = Mathf.Lerp(nightLightIntensity, sunsetLightIntensity, Mathf.InverseLerp(-0.2f, 0f, height));
+        Debug.Log("Night: "+NightIntensity);
 
 
         float defaultIntensity = Mathf.Lerp(NightIntensity, dayIntensity, sunsetFactor);
+        Debug.Log("Intensity: "+defaultIntensity);
 
 
 

@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using NUnit.Framework;
 // [ExecuteAlways]
 public class AirportVisual : MonoBehaviour
 {

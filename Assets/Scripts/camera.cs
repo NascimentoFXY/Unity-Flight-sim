@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEditor.Callbacks;
 using UnityEngine;
 
 public class CameraGeneral : MonoBehaviour
@@ -28,7 +27,7 @@ public class CameraGeneral : MonoBehaviour
     Vector3 position;
     void Start()
     {
-        currentCamMode = isInEditorMode ? CameraMode.Editor : CameraMode.Orbit;
+        currentCamMode = CameraMode.Orbit;
 
         Vector3 angles = transform.eulerAngles;
         yaw = angles.y;
@@ -49,10 +48,7 @@ public class CameraGeneral : MonoBehaviour
             pitch -= Input.GetAxis("Mouse Y") * sensitivity;
             pitch = Mathf.Clamp(pitch, minY, maxY);
         }
-        if (currentCamMode == CameraMode.Orbit)
-            OrbitMode(isRotating);
-        else
-            EditorMode(isRotating);
+        OrbitMode(isRotating);
     }
 
 
@@ -76,26 +72,5 @@ public class CameraGeneral : MonoBehaviour
             transform.rotation = rotation;
         }
         transform.position = position;
-    }
-
-    void EditorMode(bool isRotating)
-    {
-
-        // Multiplicador de velocidade (Shift)
-        float currentSpeed = editorVelocity * Mathf.Max(1f, transform.position.y / 10f); // Aumenta a velocidade com a altitude
-        if (Input.GetKey(KeyCode.LeftShift)) currentSpeed *= boostMultiplier;
-
-        // Movimentação WASD + Q/E (Subir e Descer)
-        float moveForward = Input.GetAxis("Vertical");
-        float moveSide = Input.GetAxis("Horizontal");
-        float moveUpDown = Input.GetAxis("Yaw");
-
-        Vector3 moveDir = (transform.forward * moveForward) + (transform.right * moveSide) + (Vector3.up * moveUpDown);
-        transform.position += moveDir * currentSpeed * Time.deltaTime;
-
-        if (isRotating)
-        {
-            transform.rotation = Quaternion.Euler(pitch, yaw, 0);
-        }
     }
 }
